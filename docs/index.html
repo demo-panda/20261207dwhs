@@ -1,5 +1,298 @@
 <!doctype html>
-<script src="https://kitao.dev/pyxel/3.0.6/pyxel.js"></script>
-<script>
-launchPyxel({ command: "play", name: "game.pyxapp", gamepad: "enabled", base64: "UEsDBBQAAAAIAO0bh10sYEvPCQAAAAcAAAAbAAAAZ2FtZS8ucHl4YXBwX3N0YXJ0dXBfc2NyaXB0y03MzNMrqAQAUEsDBBQAAAAIAI0Zh1124lsI0gAAALYBAAAMAAAAZ2FtZS9tYWluLnB5hVFdC4IwFH3fr9jjRhYqZBD0ln1QVEQRPYUfUwd+YRPdv29uWlKQF8Yud+ecezijSZ4VDOa8JjEANVzAmQm4uKYmAD4JYJn7DiMIzwEUFcaZ68Sw1iAHckADxZ24LEWq29n3x95eXVpKU41u4tRI10Q7hib+xz1v15sfMu0QFfVZJDQMq9EaDWhdTz0h/nHBB10sj7fDN/dtIiI0jFjrgisXMi2/cKouKwX14icycG9QEI+hJkBNsuURAKBeaUoZMixh0TB13A6LMkXqHzS5Ab8AUEsBAhQDFAAAAAgA7RuHXSxgS88JAAAABwAAABsAAAAAAAAAAAAAAIABAAAAAGdhbWUvLnB5eGFwcF9zdGFydHVwX3NjcmlwdFBLAQIUAxQAAAAIAI0Zh1124lsI0gAAALYBAAAMAAAAAAAAAAAAAAC2gUIAAABnYW1lL21haW4ucHlQSwUGAAAAAAIAAgCDAAAAPgEAAAAA" });
-</script>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>像素街機</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #e9e5dc;
+      color: #f5f2e9;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 4vw, 48px);
+      background:
+        radial-gradient(#c9c4b8 0.7px, transparent 0.7px) 0 0 / 18px 18px,
+        #e9e5dc;
+    }
+
+    .arcade {
+      width: min(100%, 1120px);
+      display: grid;
+      grid-template-columns: minmax(220px, 0.72fr) minmax(0, 1.65fr);
+      gap: clamp(18px, 3vw, 34px);
+      padding: clamp(16px, 2.7vw, 30px);
+      border: 1px solid #d5d0c4;
+      border-radius: 28px;
+      background: #fbf9f3;
+      box-shadow: 0 24px 70px #39362b20, 0 3px 8px #39362b10;
+    }
+
+    .info-panel {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(22px, 3vw, 34px);
+      border-radius: 19px;
+      background: #1d3034;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #c6d1c9;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand-mark {
+      width: 12px;
+      height: 12px;
+      background: #d3f27a;
+      box-shadow: 5px 5px 0 #d3f27a55;
+    }
+
+    h1 {
+      margin: clamp(36px, 6vw, 70px) 0 14px;
+      color: #f5f2e9;
+      font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+      font-weight: 800;
+      letter-spacing: -0.075em;
+      line-height: 0.88;
+    }
+
+    .tagline {
+      margin: 0;
+      color: #aebdb4;
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .controls {
+      margin-top: 40px;
+    }
+
+    .controls-label,
+    .screen-label {
+      color: #91a59a;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .controls-label {
+      margin: 0 0 12px;
+    }
+
+    .key-instructions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #d9e0d8;
+      font-size: 0.86rem;
+    }
+
+    .keys {
+      display: grid;
+      grid-template-columns: repeat(3, 25px);
+      grid-template-rows: repeat(2, 25px);
+      gap: 3px;
+    }
+
+    kbd {
+      display: grid;
+      place-items: center;
+      border: 1px solid #53645d;
+      border-radius: 5px;
+      background: #2b4142;
+      color: #edf2e8;
+      font: inherit;
+      font-size: 0.75rem;
+      line-height: 1;
+      box-shadow: 0 2px 0 #142426;
+    }
+
+    .key-up {
+      grid-area: 1 / 2;
+    }
+
+    .key-left {
+      grid-area: 2 / 1;
+    }
+
+    .key-down {
+      grid-area: 2 / 2;
+    }
+
+    .key-right {
+      grid-area: 2 / 3;
+    }
+
+    .panel-footer {
+      margin-top: 34px;
+      padding-top: 16px;
+      border-top: 1px solid #405052;
+      color: #91a59a;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+    }
+
+    .screen-panel {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .screen-heading,
+    .screen-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .screen-heading {
+      margin: 0 2px 12px;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #56744a;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .status::before {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #8dbb5c;
+      content: "";
+    }
+
+    .screen-frame {
+      overflow: hidden;
+      padding: clamp(7px, 1.2vw, 12px);
+      border: 1px solid #313d3b;
+      border-radius: 16px;
+      background: #17201f;
+      box-shadow: 0 12px 30px #15211d30;
+    }
+
+    .screen {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      display: block;
+      border: 0;
+      border-radius: 7px;
+      background: #101412;
+    }
+
+    .screen-footer {
+      margin: 12px 2px 0;
+      color: #78827a;
+      font-size: 0.67rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        align-items: flex-start;
+        padding: 16px;
+      }
+
+      .arcade {
+        max-width: 560px;
+        grid-template-columns: 1fr;
+        gap: 16px;
+        border-radius: 22px;
+      }
+
+      .info-panel {
+        padding: 20px;
+      }
+
+      h1 {
+        margin: 30px 0 10px;
+        font-size: clamp(2.7rem, 11vw, 4rem);
+      }
+
+      .controls {
+        margin-top: 24px;
+      }
+
+      .panel-footer {
+        margin-top: 22px;
+      }
+
+      .screen-panel {
+        padding: 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="arcade">
+    <section class="info-panel" aria-label="街機資訊與操作方式">
+      <div>
+        <div class="brand"><span class="brand-mark" aria-hidden="true"></span>Arcade / 01</div>
+        <h1>PIXEL<br>PLAY</h1>
+        <p class="tagline">簡單的像素遊戲，<br>再玩一局就好。</p>
+        <div class="controls">
+          <p class="controls-label">操作方式</p>
+          <div class="key-instructions">
+            <div class="keys" aria-label="方向鍵">
+              <kbd class="key-up">↑</kbd>
+              <kbd class="key-left">←</kbd>
+              <kbd class="key-down">↓</kbd>
+              <kbd class="key-right">→</kbd>
+            </div>
+            <span>移動方塊</span>
+          </div>
+        </div>
+      </div>
+      <footer class="panel-footer">INSERT COIN&nbsp; · &nbsp;HAVE FUN</footer>
+    </section>
+
+    <section class="screen-panel" aria-label="遊戲畫面">
+      <div class="screen-heading">
+        <span class="screen-label">Game screen</span>
+        <span class="status">Ready</span>
+      </div>
+      <div class="screen-frame">
+      <iframe class="screen" src="game.html" title="像素方塊街機遊戲"></iframe>
+      </div>
+      <div class="screen-footer">
+        <span>Player 01</span>
+        <span>▲ ▼ ◀ ▶</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
